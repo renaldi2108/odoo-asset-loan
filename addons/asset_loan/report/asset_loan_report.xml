@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_asset_loan" model="ir.actions.report">
+        <field name="name">Hand-over Receipt</field>
+        <field name="model">asset.loan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">asset_loan.report_asset_loan</field>
+        <field name="print_report_name">'Hand-over - %s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_asset_loan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_asset_loan_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Asset Hand-over Receipt</h2>
+                <p class="text-muted"><span t-field="o.name"/></p>
+                <table class="table table-sm o_main_table mt-4">
+                    <tbody>
+                        <tr>
+                            <th class="w-25">Asset</th>
+                            <td><span t-field="o.equipment_id"/></td>
+                        </tr>
+                        <tr t-if="o.serial_no">
+                            <th>Serial Number</th>
+                            <td><span t-field="o.serial_no"/></td>
+                        </tr>
+                        <tr t-if="o.category_id">
+                            <th>Category</th>
+                            <td><span t-field="o.category_id"/></td>
+                        </tr>
+                        <tr>
+                            <th>Borrower</th>
+                            <td><span t-field="o.borrower_id"/></td>
+                        </tr>
+                        <tr>
+                            <th>Period</th>
+                            <td><span t-field="o.date_start" t-options="{'widget': 'date'}"/> to <span t-field="o.date_due" t-options="{'widget': 'date'}"/> (<span t-field="o.duration_days"/> days)</td>
+                        </tr>
+                        <tr t-if="o.date_handed_over">
+                            <th>Handed Over On</th>
+                            <td><span t-field="o.date_handed_over" t-options="{'hide_seconds': True}"/></td>
+                        </tr>
+                        <tr>
+                            <th>Purpose</th>
+                            <td><span t-field="o.purpose"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="mt-4">
+                    The borrower received the asset above in good condition and will return it by the due date.
+                    Damage or loss during the loan must be reported to the loan manager.
+                </p>
+                <div class="row mt-5 text-center">
+                    <div class="col-6">
+                        <p>Handed over by</p>
+                        <div style="height: 80px;"/>
+                        <p class="border-top pt-2"><span t-field="o.approver_id"/></p>
+                    </div>
+                    <div class="col-6">
+                        <p>Received by</p>
+                        <div style="height: 80px;"/>
+                        <p class="border-top pt-2"><span t-field="o.borrower_id"/></p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_asset_loan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="asset_loan.report_asset_loan_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

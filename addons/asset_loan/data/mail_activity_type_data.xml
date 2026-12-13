@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_activity_type_loan_approval" model="mail.activity.type">
+            <field name="name">Loan Approval</field>
+            <field name="summary">Approve or reject the loan</field>
+            <field name="icon">assignment_turned_in</field>
+            <field name="res_model">asset.loan</field>
+        </record>
+        <record id="mail_activity_type_loan_overdue" model="mail.activity.type">
+            <field name="name">Overdue Return</field>
+            <field name="summary">Return the borrowed asset</field>
+            <field name="icon">schedule</field>
+            <field name="decoration_type">warning</field>
+            <field name="res_model">asset.loan</field>
+        </record>
+    </data>
+</odoo>

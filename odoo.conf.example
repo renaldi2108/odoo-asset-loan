@@ -1,0 +1,7 @@
+[options]
+addons_path = odoo/addons,addons
+db_name = asset_loan
+dbfilter = ^asset_loan$
+http_port = 8069
+admin_passwd = change-me
+log_level = info

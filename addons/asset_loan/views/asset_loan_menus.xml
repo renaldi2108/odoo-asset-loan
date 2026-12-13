@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_asset_loan_root" name="Asset Loans" web_icon="asset_loan,static/description/icon.png" sequence="105"
+              groups="asset_loan.group_asset_loan_user">
+        <menuitem id="menu_asset_loan_loans" name="Loans" sequence="10">
+            <menuitem id="menu_asset_loan_my" action="asset_loan_action_my" sequence="10"/>
+            <menuitem id="menu_asset_loan_all" name="All Loans" action="asset_loan_action" sequence="20"
+                      groups="asset_loan.group_asset_loan_manager"/>
+            <menuitem id="menu_asset_loan_to_approve" action="asset_loan_action_to_approve" sequence="30"
+                      groups="asset_loan.group_asset_loan_manager"/>
+            <menuitem id="menu_asset_loan_overdue" action="asset_loan_action_overdue" sequence="40"
+                      groups="asset_loan.group_asset_loan_manager"/>
+        </menuitem>
+        <menuitem id="menu_asset_loan_assets" name="Assets" action="maintenance_equipment_action_loanable" sequence="20"/>
+        <menuitem id="menu_asset_loan_reporting" name="Reporting" action="asset_loan_action_analysis" sequence="30"
+                  groups="asset_loan.group_asset_loan_manager"/>
+    </menuitem>
+</odoo>

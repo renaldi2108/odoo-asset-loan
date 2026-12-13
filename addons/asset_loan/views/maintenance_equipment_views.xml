@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_equipment_view_form_inherit_asset_loan" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.asset.loan</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_loans" type="object" class="oe_stat_button" icon="swap_horiz" invisible="not is_loanable and not loan_count">
+                    <field string="Loans" name="loan_count" widget="statinfo"/>
+                </button>
+            </div>
+            <widget name="web_ribbon" position="after">
+                <widget name="web_ribbon" title="On Loan" bg_color="text-bg-warning" invisible="loan_status != 'on_loan'"/>
+            </widget>
+            <field name="owner_user_id" position="after">
+                <field name="is_loanable"/>
+                <field name="loan_status" widget="badge" invisible="not is_loanable"
+                       decoration-success="loan_status == 'available'"
+                       decoration-info="loan_status == 'reserved'"
+                       decoration-warning="loan_status == 'on_loan'"/>
+                <field name="current_borrower_id" widget="many2one_avatar_user" invisible="not current_borrower_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="maintenance_equipment_view_list_inherit_asset_loan" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.inherit.asset.loan</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="is_loanable" column_invisible="True"/>
+                <field name="loan_status" widget="badge" optional="show" invisible="not is_loanable"
+                       decoration-success="loan_status == 'available'"
+                       decoration-info="loan_status == 'reserved'"
+                       decoration-warning="loan_status == 'on_loan'"/>
+                <field name="current_borrower_id" widget="many2one_avatar_user" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="maintenance_equipment_view_search_inherit_asset_loan" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.inherit.asset.loan</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="under_maintenance" position="before">
+                <filter string="Available for Loans" name="loanable" domain="[('is_loanable', '=', True)]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="maintenance_equipment_action_loanable" model="ir.actions.act_window">
+        <field name="name">Loanable Assets</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_loanable': 1, 'default_is_loanable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Make an asset available for loans</p>
+            <p>Tick "Available for Loans" on a piece of equipment so employees can request it.</p>
+        </field>
+    </record>
+</odoo>

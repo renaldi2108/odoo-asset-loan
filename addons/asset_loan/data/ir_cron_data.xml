@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_remind_overdue_loans" model="ir.cron">
+        <field name="name">Asset Loans: remind borrowers of overdue returns</field>
+        <field name="model_id" ref="model_asset_loan"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_remind_overdue_loans()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=1, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

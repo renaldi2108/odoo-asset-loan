@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance.equipment_computer3" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+    <record id="maintenance.equipment_computer5" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+    <record id="maintenance.equipment_computer9" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+    <record id="maintenance.equipment_computer11" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+    <record id="maintenance.equipment_monitor1" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+    <record id="maintenance.equipment_printer1" model="maintenance.equipment">
+        <field name="is_loanable" eval="True"/>
+    </record>
+
+    <record id="loan_overdue" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_computer3"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Client workshop in Bandung.</field>
+        <field name="date_start" eval="(DateTime.now() - timedelta(days=10)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="date_handed_over" eval="(DateTime.now() - timedelta(days=10)).strftime('%Y-%m-%d 02:30:00')"/>
+        <field name="approver_id" ref="base.user_admin"/>
+        <field name="state">on_loan</field>
+    </record>
+
+    <record id="loan_on_loan" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_computer9"/>
+        <field name="borrower_id" ref="base.user_admin"/>
+        <field name="purpose">Working from the Surabaya branch this week.</field>
+        <field name="date_start" eval="(DateTime.now() - timedelta(days=1)).strftime('%Y-%m-%d 01:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() + timedelta(days=4)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="date_handed_over" eval="(DateTime.now() - timedelta(days=1)).strftime('%Y-%m-%d 01:15:00')"/>
+        <field name="approver_id" ref="base.user_admin"/>
+        <field name="state">on_loan</field>
+    </record>
+
+    <record id="loan_requested" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_computer5"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Product demo for the sales team.</field>
+        <field name="date_start" eval="(DateTime.now() + timedelta(days=2)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() + timedelta(days=5)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="state">requested</field>
+    </record>
+
+    <record id="loan_approved" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_monitor1"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Second screen for the annual report.</field>
+        <field name="date_start" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() + timedelta(days=8)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="approver_id" ref="base.user_admin"/>
+        <field name="state">approved</field>
+    </record>
+
+    <record id="loan_returned" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_computer11"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Training for new hires.</field>
+        <field name="date_start" eval="(DateTime.now() - timedelta(days=20)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() - timedelta(days=15)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="date_handed_over" eval="(DateTime.now() - timedelta(days=20)).strftime('%Y-%m-%d 02:10:00')"/>
+        <field name="date_returned" eval="(DateTime.now() - timedelta(days=15)).strftime('%Y-%m-%d 09:30:00')"/>
+        <field name="approver_id" ref="base.user_admin"/>
+        <field name="return_condition">good</field>
+        <field name="state">returned</field>
+    </record>
+
+    <record id="loan_rejected" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_printer1"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Printing invitations at home.</field>
+        <field name="date_start" eval="(DateTime.now() - timedelta(days=6)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() - timedelta(days=3)).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="rejection_reason">Printers stay in the office.</field>
+        <field name="state">rejected</field>
+    </record>
+
+    <record id="loan_draft" model="asset.loan">
+        <field name="equipment_id" ref="maintenance.equipment_computer11"/>
+        <field name="borrower_id" ref="base.user_demo"/>
+        <field name="purpose">Recording the quarterly town hall.</field>
+        <field name="date_start" eval="(DateTime.now() + timedelta(days=12)).strftime('%Y-%m-%d 02:00:00')"/>
+        <field name="date_due" eval="(DateTime.now() + timedelta(days=13)).strftime('%Y-%m-%d 10:00:00')"/>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+asset_loan_borrower,Borrowers manage their own loans,asset.loan,asset_loan.group_asset_loan_user,crud,"[('borrower_id', '=', user.id)]"
+asset_loan_manager,Loan managers manage every loan,asset.loan,asset_loan.group_asset_loan_manager,crud,
+asset_loan_company,Asset loans multi-company,asset.loan,,crud,"[('company_id', 'in', company_ids)]"
+asset_loan_reject_wizard_manager,Loan managers reject loans,asset.loan.reject.wizard,asset_loan.group_asset_loan_manager,crud,
+asset_loan_return_wizard_manager,Loan managers register returns,asset.loan.return.wizard,asset_loan.group_asset_loan_manager,crud,

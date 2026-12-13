@@ -1,0 +1,7 @@
+.venv/
+odoo/
+odoo.conf
+__pycache__/
+*.pyc
+.DS_Store
+.idea/

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="asset_loan_view_search" model="ir.ui.view">
+        <field name="name">asset.loan.search</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <search string="Loans">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="borrower_id"/>
+                <field name="category_id"/>
+                <filter string="My Loans" name="my_loans" domain="[('borrower_id', '=', uid)]"/>
+                <separator/>
+                <filter string="To Approve" name="to_approve" domain="[('state', '=', 'requested')]"/>
+                <filter string="To Hand Over" name="to_hand_over" domain="[('state', '=', 'approved')]"/>
+                <filter string="On Loan" name="on_loan" domain="[('state', '=', 'on_loan')]"/>
+                <filter string="Overdue" name="overdue" domain="[('is_overdue', '=', True)]"/>
+                <separator/>
+                <filter string="Borrow Date" name="date_start" date="date_start"/>
+                <separator/>
+                <filter string="My Activities" name="activities_my" domain="[('activity_ids.user_id', '=', uid)]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Asset" name="group_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Borrower" name="group_borrower" context="{'group_by': 'borrower_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_list" model="ir.ui.view">
+        <field name="name">asset.loan.list</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <list string="Loans" sample="1" decoration-muted="state in ('returned', 'rejected', 'cancelled')" decoration-danger="is_overdue">
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="name" decoration-bf="1"/>
+                <field name="equipment_id"/>
+                <field name="category_id" optional="show"/>
+                <field name="borrower_id" widget="many2one_avatar_user"/>
+                <field name="date_start"/>
+                <field name="date_due"/>
+                <field name="duration_days" optional="hide"/>
+                <field name="approver_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'requested'"
+                       decoration-primary="state == 'approved'"
+                       decoration-warning="state == 'on_loan'"
+                       decoration-success="state == 'returned'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_form" model="ir.ui.view">
+        <field name="name">asset.loan.form</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <form string="Loan">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'requested'" groups="asset_loan.group_asset_loan_manager"/>
+                    <button name="action_hand_over" string="Hand Over" type="object" class="btn-primary"
+                            invisible="state != 'approved'" groups="asset_loan.group_asset_loan_manager"/>
+                    <button name="action_return" string="Register Return" type="object" class="btn-primary"
+                            invisible="state != 'on_loan'" groups="asset_loan.group_asset_loan_manager"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state not in ('requested', 'approved')" groups="asset_loan.group_asset_loan_manager"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'requested', 'approved')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state not in ('rejected', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,on_loan,returned"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_maintenance_request" type="object" class="oe_stat_button" icon="build"
+                                invisible="not maintenance_request_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Maintenance</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <widget name="web_ribbon" title="Returned" bg_color="text-bg-success" invisible="state != 'returned'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'rejected'"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Asset">
+                            <field name="equipment_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="category_id"/>
+                            <field name="serial_no"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Period">
+                            <field name="borrower_id" widget="many2one_avatar_user" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_due" readonly="state not in ('draft', 'requested')"/>
+                            <field name="duration_days"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Purpose" name="purpose">
+                            <field name="purpose" placeholder="What is the asset needed for?" readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Hand Over &amp; Return" name="handling" invisible="state in ('draft', 'requested')">
+                            <group>
+                                <group>
+                                    <field name="approver_id" widget="many2one_avatar_user"/>
+                                    <field name="date_handed_over"/>
+                                    <field name="date_returned"/>
+                                </group>
+                                <group>
+                                    <field name="return_condition" widget="badge"
+                                           decoration-success="return_condition == 'good'"
+                                           decoration-warning="return_condition == 'damaged'"
+                                           decoration-danger="return_condition == 'lost'"/>
+                                    <field name="maintenance_request_id" invisible="not maintenance_request_id"/>
+                                </group>
+                            </group>
+                            <field name="return_note" placeholder="No notes on return." invisible="state != 'returned'"/>
+                        </page>
+                        <page string="Rejection" name="rejection" invisible="state != 'rejected'">
+                            <field name="rejection_reason"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_card" model="ir.ui.view">
+        <field name="name">asset.loan.card</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <card>
+                <field name="state"/>
+                <field name="is_overdue"/>
+                <templates>
+                    <t t-name="menu">
+                        <t t-if="widget.editable"><a role="menuitem" type="open" class="dropdown-item">Edit</a></t>
+                        <t t-if="widget.deletable"><a role="menuitem" type="delete" class="dropdown-item">Delete</a></t>
+                        <field name="color" widget="kanban_color_picker"/>
+                    </t>
+                    <t t-name="card">
+                        <main t-att-class="['returned', 'rejected', 'cancelled'].includes(record.state.raw_value) ? 'opacity-50' : ''">
+                            <div class="d-flex align-items-baseline">
+                                <field name="equipment_id" class="fw-bold fs-5"/>
+                                <span t-if="record.is_overdue.raw_value" class="badge text-bg-danger ms-auto">Overdue</span>
+                            </div>
+                            <field name="name" class="text-muted"/>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="date_start" options="{'show_time': false}"/>
+                                <i class="oi text-muted" data-icon="arrow_right_alt" role="img" aria-label="to"/>
+                                <field name="date_due" options="{'show_time': false}"/>
+                            </div>
+                            <footer>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                                <field name="borrower_id" widget="many2one_avatar_user" class="ms-auto"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </card>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_kanban" model="ir.ui.view">
+        <field name="name">asset.loan.kanban</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <kanban card_id="%(asset_loan_view_card)d" highlight_color="color" default_group_by="state" quick_create="0" sample="1"/>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_calendar" model="ir.ui.view">
+        <field name="name">asset.loan.calendar</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <calendar string="Loans" date_start="date_start" date_stop="date_due" color="equipment_id" mode="month" quick_create="0" event_limit="5">
+                <field name="equipment_id" filters="1"/>
+                <field name="borrower_id" avatar_field="avatar_128"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_pivot" model="ir.ui.view">
+        <field name="name">asset.loan.pivot</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <pivot string="Loans" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="asset_loan_view_graph" model="ir.ui.view">
+        <field name="name">asset.loan.graph</field>
+        <field name="model">asset.loan</field>
+        <field name="arch" type="xml">
+            <graph string="Loans" type="bar" sample="1">
+                <field name="category_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="asset_loan_action" model="ir.actions.act_window">
+        <field name="name">Loans</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">kanban,list,form,calendar,pivot,graph</field>
+        <field name="search_view_id" ref="asset_loan_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Borrow an asset</p>
+            <p>Request a laptop, projector or camera for the days you need it, and follow its approval and return here.</p>
+        </field>
+    </record>
+
+    <record id="asset_loan_action_my" model="ir.actions.act_window">
+        <field name="name">My Loans</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="search_view_id" ref="asset_loan_view_search"/>
+        <field name="context">{'search_default_my_loans': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">You have not borrowed anything yet</p>
+            <p>Request an asset for the days you need it.</p>
+        </field>
+    </record>
+
+    <record id="asset_loan_action_to_approve" model="ir.actions.act_window">
+        <field name="name">To Approve</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="search_view_id" ref="asset_loan_view_search"/>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+
+    <record id="asset_loan_action_overdue" model="ir.actions.act_window">
+        <field name="name">Overdue</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="asset_loan_view_search"/>
+        <field name="context">{'search_default_overdue': 1}</field>
+    </record>
+
+    <record id="asset_loan_action_analysis" model="ir.actions.act_window">
+        <field name="name">Loans Analysis</field>
+        <field name="res_model">asset.loan</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="asset_loan_view_search"/>
+    </record>
+</odoo>

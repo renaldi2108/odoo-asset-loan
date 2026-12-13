@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="asset_loan_return_wizard_view_form" model="ir.ui.view">
+        <field name="name">asset.loan.return.wizard.form</field>
+        <field name="model">asset.loan.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Register Return">
+                <group>
+                    <group>
+                        <field name="loan_id" readonly="1"/>
+                        <field name="equipment_id"/>
+                        <field name="borrower_id" widget="many2one_avatar_user"/>
+                    </group>
+                    <group>
+                        <field name="date_returned"/>
+                        <field name="condition" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="condition == 'good'">
+                    A corrective maintenance request will be opened for this asset.
+                </div>
+                <field name="note" placeholder="Describe the asset's condition." required="condition != 'good'" nolabel="1"/>
+                <footer>
+                    <button name="action_confirm" string="Register Return" type="object" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
